@@ -1,0 +1,296 @@
+## TASK
+Build a single HTML file portfolio for Hemanth Kumar Chittiprolu, AI/ML Engineer.
+No frameworks. Vanilla HTML + CSS + JS with GSAP loaded from CDN.
+
+---
+## VISUAL DESIGN SYSTEM
+
+### Color palette (sky-blue glassmorphism dark theme)
+--bg-base:        #020817        (near-black navy base)
+--bg-glass:       rgba(14,30,60,0.55)   (glass card fill)
+--bg-glass-hover: rgba(20,45,85,0.70)
+--border-glass:   rgba(96,165,250,0.18) (subtle sky-blue rim)
+--border-bright:  rgba(96,165,250,0.45) (hover/active rim)
+--accent-primary: #38bdf8        (sky-400 — main accent)
+--accent-glow:    rgba(56,189,248,0.20) (glow bloom)
+--accent-dim:     #0ea5e9        (sky-500 — secondary)
+--text-primary:   #f0f9ff        (sky-50)
+--text-secondary: #94a3b8        (slate-400)
+--text-muted:     #475569        (slate-600)
+--tag-bg:         rgba(56,189,248,0.10)
+--tag-border:     rgba(56,189,248,0.25)
+--tag-text:       #7dd3fc        (sky-300)
+
+### Glass card recipe (use for ALL cards)
+background: var(--bg-glass);
+border: 1px solid var(--border-glass);
+border-radius: 16px;
+backdrop-filter: blur(18px) saturate(160%);
+-webkit-backdrop-filter: blur(18px) saturate(160%);
+box-shadow: 0 8px 32px rgba(2,8,23,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+transition: border-color .25s, box-shadow .25s;
+
+On hover:
+border-color: var(--border-bright);
+box-shadow: 0 0 28px var(--accent-glow), 0 8px 32px rgba(2,8,23,0.5);
+
+### Background
+Full-page: bg-base with a radial gradient blob:
+  radial-gradient(ellipse 80vw 60vh at 20% 10%, rgba(14,116,144,0.12) 0%, transparent 70%),
+  radial-gradient(ellipse 60vw 80vh at 85% 80%, rgba(56,189,248,0.07) 0%, transparent 65%)
+Subtle animated floating orbs (CSS keyframes, 8–15s, low opacity 0.06–0.10) — no JS needed.
+
+### Typography
+Import: Google Fonts — 'Inter' (300,400,500,600,700) + 'Space Grotesk' (500,700) for hero name.
+Hero name: Space Grotesk 700, clamp(2.4rem,6vw,5rem), color: #f0f9ff.
+Section headings: Inter 600, clamp(1.6rem,4vw,2.4rem).
+Body: Inter 400, 1rem/1.7, color: var(--text-secondary).
+Tags/badges: Inter 500, 11px, var(--tag-text).
+
+---
+## LAYOUT — GSAP PINNED SECTIONS (KEY REQUIREMENT)
+
+### Core mechanic
+The page must feel like it DOES NOT SCROLL — sections stack like slides.
+Use GSAP ScrollTrigger with pin:true to achieve this effect:
+
+gsap.registerPlugin(ScrollTrigger);
+
+Each "section slide" is 100vh tall and position:relative.
+The #app wrapper is position:relative; overflow:hidden.
+ScrollTrigger pins each section and plays its intro animation,
+then when scroll threshold is reached, the OUT animation plays
+and the NEXT section animates in.
+
+Total scroll distance = (number of sections) × 150vh (so scroll
+feels weighty but not slow). Each section covers ~150vh of scroll.
+
+### Section order (7 slides)
+0. HERO         — full screen intro
+1. ABOUT        — bio + quick facts
+2. EXPERIENCE   — work + education + awards
+3. SKILLS       — categorised tech tags
+4. PROJECTS     — horizontal scroll carousel (special, see below)
+5. CONTACT      — CTA + links
+6. (scroll-end triggers iframe transition to LeetCode URL)
+
+### Per-section animation pattern
+IN  animation (gsap.from):  y:60, opacity:0, duration:0.7, stagger:0.08, ease:"power3.out"
+OUT animation (gsap.to):    y:-40, opacity:0, duration:0.4, ease:"power2.in"
+Section clip: clip-path animates from inset(0 0 100% 0) → inset(0) on IN (optional extra flair)
+
+---
+## HERO SECTION (Slide 0)
+
+Layout: vertically + horizontally centred, 100vh.
+Elements (top → bottom, stagger in):
+  1. Badge pill: "● Available for hire" — sky-400 dot, glass pill
+  2. Name: "Hemanth Kumar Chittiprolu" — Space Grotesk 700, gradient text:
+     background: linear-gradient(135deg, #f0f9ff 0%, #38bdf8 50%, #818cf8 100%);
+     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  3. Role line: "AI / ML Engineer" — Inter 500, --text-secondary
+  4. Tagline: "Building production AI systems that ship." — Inter 400 italic
+  5. Button row: [Talk to My AI] [Get in Touch] [↓ Resume]
+     Primary btn: bg rgba(56,189,248,0.15), border var(--border-bright), text sky-300
+     Ghost btn: border var(--border-glass), text var(--text-secondary)
+  6. Scroll hint: "scroll to explore ↓" fading loop at bottom
+
+Hero background extras:
+  - Animated grid lines (SVG or CSS): thin rgba(96,165,250,0.04) grid, 40px cells
+  - 3 floating blurred circles (position:absolute, CSS keyframe float)
+
+---
+## ABOUT SECTION (Slide 1)
+
+Two-column glass card layout (stack to 1-col on mobile ≤768px):
+Left card: Avatar initials circle (HK, sky gradient bg) + bio text + location badge
+Right card: 3 quick-stat chips (AI/ML Engineer · Hyderabad · Open to work)
+
+Bio text (copy exactly):
+"I'm an AI/ML Engineer based in Hyderabad with a B.Tech in AI & ML from Anurag University.
+I worked at Knackhook where I built and deployed production AI systems.
+Creativity is one of my biggest strengths — always curious, experimental, and excited to
+think beyond the obvious. I have strong research skills and enjoy analyzing problems from
+mathematical, probabilistic, and statistical perspectives."
+
+---
+## EXPERIENCE SECTION (Slide 2)
+
+Timeline layout (vertical line, sky-400 dots):
+
+Work:
+  Title: AI/ML Engineer · Knackhook · June 2024 – April 2025
+  Bullets:
+  • LightGBM, Bayesian stats, Azure + AWS cloud deployments
+  • End-to-end ML pipeline for ticket price prediction (AWS S3 + Athena)
+  • Semantic code search — Nomic embeddings + Qdrant vector DB
+  • Akamai anti-bot bypass scraper on Apify at production scale
+  • KnackCampaigner, KnackHire, KnackOutreach products
+
+Education:
+  B.Tech AI & ML · Anurag University, Hyderabad · 2020–2024
+
+Awards (icon row):
+  🥇 1st — IIT Hyderabad Inspira Hackathon
+  ⭐ Special Mention — UN Reboot the Earth @ Salesforce
+  4️⃣ 4th — Google Hackathon @ ISB / T-HUB
+  🏆 Winner — Ideathon @ Osmania University
+
+---
+## SKILLS SECTION (Slide 3)
+
+Tab bar (JS-driven, no page reload): ML/DL · NLP · GenAI · Vision · Cloud · Tools
+Each tab shows animated tag pills (stagger in from opacity:0, y:10 on tab switch).
+
+Tags per category:
+ML/DL:   Scikit-learn, TensorFlow, Keras, PyTorch, LightGBM, XGBoost, CNNs, RNNs, LSTMs, GANs
+NLP:     NLTK, spaCy, HuggingFace Transformers, BERT, Sentence Transformers
+GenAI:   LangChain, RAG, Qdrant, Groq API, Prompt Engineering, LLM Evaluation
+Vision:  OpenCV, ResNet, YOLO, Transfer Learning, PyTorch Vision
+Cloud:   Azure ML, AWS S3, Athena, Apify, MLflow, Docker
+Tools:   FastAPI, n8n, Playwright, Camoufox, Git, Nomic Embeddings, FLAML
+
+Tag pill style: var(--tag-bg) bg, var(--tag-border) border, var(--tag-text) text, 8px radius
+
+---
+## PROJECTS SECTION (Slide 4) — HORIZONTAL CAROUSEL
+
+### Layout
+This slide does NOT follow the standard IN/OUT pattern.
+Instead: the section is pinned for the ENTIRE horizontal scroll duration.
+GSAP ScrollTrigger horizontally translates a cards track:
+
+const cards = gsap.utils.toArray(".proj-card");
+gsap.to(".proj-track", {
+  x: () => -(cards.length - 1) * (cardWidth + gap),
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".proj-section",
+    pin: true,
+    scrub: 1,
+    end: () => "+=" + (cards.length - 1) * (cardWidth + gap)
+  }
+});
+
+Card width: clamp(280px, 80vw, 340px) on mobile; 320px on desktop.
+Gap: 24px.
+
+Progress bar at bottom of section: thin sky-400 line that grows as user scrolls.
+
+### 9 project cards (left to right):
+Each card = glass card + category badge + title + description + tech tags
+
+1.  [ML]      GPU-Accelerated ML Pipeline
+              cuDF+cuML pipeline; 15–40× speedup over pandas.
+              Tags: Python, RAPIDS cuDF, cuML, NVIDIA CUDA
+
+2.  [CV]      Chest X-Ray Pneumonia Detection
+              ResNet CNN fine-tuned via transfer learning on 5000+ X-rays.
+              Tags: PyTorch, CNN, Transfer Learning
+
+3.  [GenAI]   Humanoid Vision Robot
+              Chappie-inspired 3D-printed face + Raspberry Pi + Vision LLM.
+              Tags: Raspberry Pi, Vision LLM, Groq API, Robotics
+
+4.  [ML]      Ticket Price Prediction
+              End-to-end LightGBM pipeline on AWS S3 + Athena.
+              Tags: LightGBM, AWS S3, Athena, Bayesian Stats
+
+5.  [Scraping] Anti-Bot Scraper (Ticketmaster)
+              Bypass Akamai enterprise bot detection at production scale.
+              Tags: Playwright, Camoufox, Apify, Fingerprint Spoofing
+
+6.  [GenAI]   RAG Academic Research Assistant
+              Source-verified answers with vector DB + semantic chunking.
+              Tags: RAG, Qdrant, LangChain, Vector DB
+
+7.  [GenAI]   LLM Evaluation Framework
+              Benchmarks hallucination rate, accuracy, task performance.
+              Tags: LLM, Hugging Face, BERT, Evaluation
+
+8.  [Security] LLM-Powered Android Security Tester
+              Static analysis + LLM reasoning for vulnerability detection.
+              Tags: Android, LLM, Static Analysis, Security
+
+9.  [IoT/ML]  IoT Smart Agriculture System
+              Real-time crop monitoring with ML predictive insights.
+              Tags: IoT, ML, Sensors, Real-Time
+
+Category badge colours:
+  ML → sky-400 | CV → violet-400 | GenAI → purple-400
+  Scraping → amber-400 | Security → red-400 | IoT → teal-400
+
+---
+## CONTACT SECTION (Slide 5)
+
+Centred layout, glass card:
+Heading: "Let's build something."
+Sub: "Open to full-time AI/ML roles. Respond within 24 hours."
+Buttons: [Email me] [LinkedIn] [GitHub] [Download Resume]
+Footer line: "Hemanth Kumar Chittiprolu · Hyderabad, India · © 2025"
+
+---
+## SKIP NAV — FLOATING QUICK-JUMP MENU
+
+A floating vertical pill on the RIGHT side of screen (position:fixed, right:20px, top:50%, translateY(-50%)):
+Contains 6 small dot indicators — one per section (excluding project sub-slides).
+Each dot = 8px circle, glass bg, sky-400 on active.
+Hovering a dot shows a label tooltip to the left (e.g. "Projects").
+Clicking a dot: gsap.to(window, {scrollTo: sectionOffsets[i], duration:1, ease:"power2.inOut"})
+Include gsap ScrollToPlugin from CDN.
+
+Also: a fixed bottom-right FAB (40px circle, sky-400 bg) labelled "☰" — tapping opens a
+full overlay drawer listing all sections as text links (for mobile UX).
+
+---
+## SECTION TRANSITION → IFRAME
+
+After Contact section scrolls past:
+1. Full-screen overlay div fades in (bg: #020817, opacity 0→1, 600ms)
+2. Animated loading ring (CSS spin, sky-400 stroke) appears with text "Loading..."
+3. An iframe (width:100vw, height:100vh, border:none) is injected and src set to:
+   https://leetcode.com/studyplan/top-interview-150/
+4. On iframe load event: loading ring fades out, iframe fades in.
+5. If iframe fails (X-Frame-Options block), show fallback card:
+   Glass card centred on overlay with message:
+   "This site can't be embedded." + [Open in new tab ↗] button linking to the URL.
+
+---
+## MOBILE OPTIMISATION (≤768px)
+
+- All 2-col layouts → 1-col stack
+- Hero name font: clamp(2rem, 8vw, 3rem) 
+- Project cards: 85vw wide, horizontal drag with touch events (add touchstart/touchmove listeners OR use GSAP Observer plugin for scrub)
+- Floating dot nav: hidden on mobile; FAB drawer used instead
+- Glass blur reduced to blur(10px) on mobile (performance)
+- No heavy background animations on mobile (detect via matchMedia prefers-reduced-motion or screen width check)
+- Bottom safe area: padding-bottom: env(safe-area-inset-bottom) on last section
+
+---
+## CDN LIBRARIES (load in this order)
+
+1. Google Fonts (Inter + Space Grotesk) via <link>
+2. GSAP core:         https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js
+3. ScrollTrigger:     https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js
+4. ScrollToPlugin:    https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js
+5. (Optional) Observer plugin for touch horizontal drag
+
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+---
+## PERFORMANCE RULES
+
+- Use will-change: transform on animated elements (remove after animation)
+- Use transform/opacity only — never animate width/height/top/left
+- Debounce ScrollTrigger.refresh() on resize
+- Lazy-load iframe (only inject when last scroll threshold hit)
+- Use CSS custom properties for all colours (easy theming, no paint storms)
+- Prefer requestAnimationFrame over setInterval for any JS animations
+
+---
+## DELIVERABLE
+
+Single self-contained index.html file.
+No build step, no Node, no bundler.
+Open in browser → works immediately.
+Test on Chrome mobile emulator at 375px and 390px widths.
