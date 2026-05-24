@@ -745,54 +745,125 @@
     .fab-links a:hover { color: var(--accent-primary); }
 
     /* ===========================
-       LEETCODE OVERLAY
+       TRANSITION OVERLAY
        =========================== */
     #lc-overlay {
       position: fixed;
       inset: 0;
-      background: var(--bg-base);
       z-index: 9999;
+      background: var(--bg-base);
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-direction: column;
-      gap: 1.1rem;
       opacity: 0;
       pointer-events: none;
-      transition: opacity .6s;
+      overflow: hidden;
     }
-    #lc-overlay.visible { opacity: 1; pointer-events: all; }
-
-    .lc-spinner {
-      width: 46px; height: 46px;
-      border: 3px solid rgba(56,189,248,.15);
-      border-top-color: var(--accent-primary);
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
+    #lc-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .lc-loading-text { font-size: .88rem; color: var(--text-muted); }
-
-    #lc-iframe {
+    /* Floating particles */
+    .lc-particles {
       position: absolute;
       inset: 0;
-      width: 100%; height: 100%;
-      border: none;
+      pointer-events: none;
+    }
+    .lc-particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--accent-primary);
       opacity: 0;
-      transition: opacity .4s;
+      animation: floatPart linear infinite;
     }
-    #lc-iframe.ready { opacity: 1; }
+    @keyframes floatPart {
+      0%   { transform: translateY(0) scale(1);   opacity: 0; }
+      10%  { opacity: .45; }
+      90%  { opacity: .2; }
+      100% { transform: translateY(-100vh) scale(.4); opacity: 0; }
+    }
 
-    #lc-fallback {
-      display: none;
-      max-width: 380px;
-      width: 90%;
-      padding: 2.5rem;
+    /* Center content */
+    .lc-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
       text-align: center;
+      padding: 2rem;
+      position: relative;
+      z-index: 2;
     }
-    .lc-fb-title { font-size: 1rem; color: var(--text-primary); margin-bottom: .6rem; }
-    .lc-fb-sub   { font-size: .875rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Icons */
+    .lc-icon-row {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 2.5rem;
+      opacity: 0;
+    }
+    .lc-icon {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    /* Text stack */
+    .lc-text-stack {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+    .lc-line {
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .lc-line-big {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      background: linear-gradient(135deg, #f0f9ff 0%, #38bdf8 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lc-line-sub {
+      font-size: .9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Progress bar */
+    .lc-bar-wrap {
+      width: min(340px, 80vw);
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(96,165,250,.12);
+      overflow: hidden;
+      opacity: 0;
+    }
+    .lc-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-dim), var(--accent-primary), #818cf8);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    .lc-pct {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      opacity: 0;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* ===========================
        MOBILE OVERRIDES
@@ -1129,14 +1200,31 @@
 
 </div><!-- /#app -->
 
-<!-- ===== LEETCODE OVERLAY ===== -->
+<!-- ===== TRANSITION OVERLAY ===== -->
 <div id="lc-overlay">
-  <div class="lc-spinner" id="lc-spinner"></div>
-  <div class="lc-loading-text" id="lc-loading-text">Loading...</div>
-  <div class="glass-card" id="lc-fallback">
-    <p class="lc-fb-title">This site can't be embedded.</p>
-    <p class="lc-fb-sub">LeetCode blocks embedding via iframes. You can open it directly.</p>
-    <a href="https://leetcode.com/studyplan/top-interview-150/" target="_blank" rel="noopener" class="btn btn-primary">Open in new tab ↗</a>
+  <!-- particle dots -->
+  <div class="lc-particles" id="lc-particles"></div>
+
+  <div class="lc-center">
+    <!-- icon row -->
+    <div class="lc-icon-row" id="lc-icons">
+      <span class="lc-icon">🧠</span>
+      <span class="lc-icon">⚡</span>
+      <span class="lc-icon">🚀</span>
+    </div>
+
+    <!-- animated text lines -->
+    <div class="lc-text-stack">
+      <p class="lc-line" id="lc-line1">Please wait...</p>
+      <p class="lc-line lc-line-big" id="lc-line2">You will be surprised.</p>
+      <p class="lc-line lc-line-sub" id="lc-line3">Taking you somewhere special ✨</p>
+    </div>
+
+    <!-- progress bar -->
+    <div class="lc-bar-wrap">
+      <div class="lc-bar-fill" id="lc-bar"></div>
+    </div>
+    <div class="lc-pct" id="lc-pct">0%</div>
   </div>
 </div>
 
@@ -1291,18 +1379,101 @@
       }
     });
 
-    /* ——— REDIRECT to LeetCode after Projects ——— */
+    /* ——— TRANSITION OVERLAY + REDIRECT after Projects ——— */
     let lcFired = false;
     ScrollTrigger.create({
       trigger: '#s-projects',
       start: 'bottom bottom',
       onLeave() {
-        if (!lcFired) {
-          lcFired = true;
-          window.location.href = 'https://leetcode.com/studyplan/top-interview-150/';
-        }
+        if (!lcFired) { lcFired = true; launchTransition(); }
       }
     });
+  }
+
+  /* =============================
+     TRANSITION ANIMATION + REDIRECT
+     ============================= */
+  function launchTransition() {
+    const LC_URL    = 'https://leetcode.com/studyplan/top-interview-150/';
+    const overlay   = document.getElementById('lc-overlay');
+    const iconRow   = document.getElementById('lc-icons');
+    const line1     = document.getElementById('lc-line1');
+    const line2     = document.getElementById('lc-line2');
+    const line3     = document.getElementById('lc-line3');
+    const barWrap   = document.querySelector('.lc-bar-wrap');
+    const bar       = document.getElementById('lc-bar');
+    const pct       = document.getElementById('lc-pct');
+    const particles = document.getElementById('lc-particles');
+
+    // Spawn floating particles
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.className = 'lc-particle';
+      const size = Math.random() * 6 + 3;
+      const dur  = Math.random() * 5 + 5;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random()*100}%;
+        bottom:${Math.random()*-20}%;
+        animation-duration:${dur}s;
+        animation-delay:${Math.random()*4}s;
+        opacity:0;
+        background: ${Math.random()>.5 ? '#38bdf8' : '#818cf8'};
+        filter: blur(${size>6?1:0}px);
+      `;
+      particles.appendChild(p);
+    }
+
+    // ——— GSAP timeline ———
+    const tl = gsap.timeline();
+
+    // 1. Fade overlay in
+    tl.to(overlay, { opacity: 1, duration: 0.5, ease: 'power2.out',
+      onStart() { overlay.classList.add('visible'); } });
+
+    // 2. Pop icons
+    tl.from(iconRow, { scale: 0.4, opacity: 0, duration: 0.5, ease: 'back.out(1.7)' }, '-=0.1')
+      .to(iconRow,   { opacity: 1, duration: 0 }, '<');
+
+    // Bounce icons indefinitely
+    gsap.to('.lc-icon', {
+      y: -12, duration: 0.7, ease: 'sine.inOut',
+      yoyo: true, repeat: -1, stagger: 0.15
+    });
+
+    // 3. Text lines staggered in
+    tl.to([line1, line2, line3], {
+      opacity: 1, y: 0, duration: 0.55,
+      stagger: 0.2, ease: 'power3.out'
+    }, '-=0.15');
+
+    // 4. Show bar
+    tl.to(barWrap, { opacity: 1, duration: 0.3 }, '+=0.2');
+    tl.to(pct,     { opacity: 1, duration: 0.3 }, '<');
+
+    // 5. Progress bar counts 0→100% over ~2s, redirect at end
+    tl.to(bar, {
+      width: '100%',
+      duration: 2.2,
+      ease: 'power1.inOut',
+      onUpdate() {
+        const val = Math.round(parseFloat(bar.style.width));
+        pct.textContent = val + '%';
+
+        // swap text at 50%
+        if (val >= 50 && line1.textContent === 'Please wait...') {
+          gsap.to(line1, { opacity: 0, y: -10, duration: 0.25, onComplete() {
+            line1.textContent = 'Almost there...';
+            gsap.to(line1, { opacity: 1, y: 0, duration: 0.25 });
+          }});
+        }
+      },
+      onComplete() {
+        pct.textContent = '100%';
+        // Brief pause then redirect
+        gsap.delayedCall(0.4, () => { window.location.href = LC_URL; });
+      }
+    }, '+=0.1');
   }
 
   /* =============================
