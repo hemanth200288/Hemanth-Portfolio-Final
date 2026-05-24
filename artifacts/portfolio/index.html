@@ -1223,35 +1223,51 @@
      GSAP ANIMATIONS
      ============================= */
   function initGSAP() {
-    // Hero entrance
+
+    /* ——— Shorthand: animate IN on scroll enter ——— */
+    function animIn(targets, trigger, stagger = 0.1, start = 'top 75%') {
+      gsap.from(targets, {
+        y: 60, opacity: 0, duration: 0.7, stagger,
+        ease: 'power3.out',
+        scrollTrigger: { trigger, start, toggleActions: 'play none none reverse' }
+      });
+    }
+
+    /* ——— Shorthand: animate OUT as section scrolls away ——— */
+    function animOut(targets, trigger) {
+      gsap.to(targets, {
+        y: -45, opacity: 0, duration: 0.5, stagger: 0.06,
+        ease: 'power2.in',
+        scrollTrigger: {
+          trigger,
+          start: 'bottom 55%',
+          toggleActions: 'play none none reverse'
+        }
+      });
+    }
+
+    // ——— HERO (slide 0) ———
     gsap.from('#hero-els > *', {
-      y: 60, opacity: 0, duration: 0.75,
-      stagger: 0.1, ease: 'power3.out', delay: 0.2
+      y: 70, opacity: 0, duration: 0.75,
+      stagger: 0.1, ease: 'power3.out', delay: 0.25
     });
+    // Hero OUT when user scrolls into About
+    animOut('#hero-els > *', '#s-hero');
 
-    // About
-    gsap.from('#about-grid > *', {
-      y: 55, opacity: 0, duration: 0.7, stagger: 0.15, ease: 'power3.out',
-      scrollTrigger: { trigger: '#s-about', start: 'top 72%' }
-    });
+    // ——— ABOUT (slide 1) ———
+    animIn(['#s-about .section-heading', '#about-grid > *'], '#s-about', 0.12);
+    animOut(['#s-about .section-heading', '#about-grid > *'], '#s-about');
 
-    // Experience
-    gsap.from('#exp-grid > *', {
-      y: 55, opacity: 0, duration: 0.7, stagger: 0.2, ease: 'power3.out',
-      scrollTrigger: { trigger: '#s-experience', start: 'top 72%' }
-    });
+    // ——— EXPERIENCE (slide 2) ———
+    animIn(['#s-experience .section-heading', '#exp-grid > *'], '#s-experience', 0.15);
+    animOut(['#s-experience .section-heading', '#exp-grid > *'], '#s-experience');
 
-    // Skills tabs
-    gsap.from('#skills-tabs', {
-      y: 35, opacity: 0, duration: 0.6, ease: 'power3.out',
-      scrollTrigger: { trigger: '#s-skills', start: 'top 72%' }
-    });
+    // ——— SKILLS (slide 3) ———
+    animIn(['#s-skills .section-heading', '#skills-tabs'], '#s-skills', 0.12);
+    animOut(['#s-skills .section-heading', '#skills-tabs'], '#s-skills');
 
-    // Contact
-    gsap.from('#contact-card', {
-      y: 55, opacity: 0, duration: 0.7, ease: 'power3.out',
-      scrollTrigger: { trigger: '#s-contact', start: 'top 72%' }
-    });
+    // ——— CONTACT (slide 5) ———
+    animIn(['#contact-card', '.contact-footer'], '#s-contact', 0.12);
 
     /* ——— HORIZONTAL PROJECTS CAROUSEL ——— */
     const track = document.getElementById('proj-track');
@@ -1275,53 +1291,17 @@
       }
     });
 
-    /* ——— LEETCODE OVERLAY after Contact ——— */
+    /* ——— REDIRECT to LeetCode after Contact ——— */
     let lcFired = false;
     ScrollTrigger.create({
       trigger: '#s-contact',
       start: 'bottom bottom',
       onLeave() {
-        if (!lcFired) { lcFired = true; showLeetCode(); }
+        if (!lcFired) {
+          lcFired = true;
+          window.location.href = 'https://leetcode.com/studyplan/top-interview-150/';
+        }
       }
-    });
-  }
-
-  /* =============================
-     LEETCODE OVERLAY
-     ============================= */
-  function showLeetCode() {
-    const overlay     = document.getElementById('lc-overlay');
-    const spinner     = document.getElementById('lc-spinner');
-    const loadingText = document.getElementById('lc-loading-text');
-    const fallback    = document.getElementById('lc-fallback');
-    const LC_URL      = 'https://leetcode.com/studyplan/top-interview-150/';
-
-    overlay.classList.add('visible');
-
-    const iframe = document.createElement('iframe');
-    iframe.id  = 'lc-iframe';
-    iframe.src = LC_URL;
-    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
-    overlay.appendChild(iframe);
-
-    const fallbackTimer = setTimeout(() => {
-      spinner.style.display  = 'none';
-      loadingText.style.display = 'none';
-      fallback.style.display = 'block';
-    }, 5000);
-
-    iframe.addEventListener('load', () => {
-      clearTimeout(fallbackTimer);
-      spinner.style.display     = 'none';
-      loadingText.style.display = 'none';
-      iframe.classList.add('ready');
-    });
-
-    iframe.addEventListener('error', () => {
-      clearTimeout(fallbackTimer);
-      spinner.style.display     = 'none';
-      loadingText.style.display = 'none';
-      fallback.style.display    = 'block';
     });
   }
 
